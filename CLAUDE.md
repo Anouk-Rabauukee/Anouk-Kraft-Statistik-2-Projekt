@@ -32,15 +32,16 @@ Relevanz. Die Übernahme war die grösste Bankenfusion seit der Finanzkrise 2008
 
 | Hypothese | H0 | Methode | Modulthema |
 |---|---|---|---|
-| **H1** Die UBS-Aktie schwankt stärker als der Markt (Beta grösser als 1) | β = 1 | OLS `r_ubs ~ r_smi`, t-Test des Koeffizienten gegen 1 | Thema 4 und 5 |
+| **H1** Die UBS-Aktie schwankt stärker als der Markt (Beta grösser als 1) | β₁ ≤ 1 (einseitig) | OLS `r_ubs ~ r_smi`, einseitiges Konfidenzintervall von b̂₁ gegen 1 | Thema 4 und 5 |
 | **H2** Das Beta ist nach der Übernahme anders als vorher | Interaktionskoeffizient = 0 | OLS `r_ubs ~ r_smi * nach_uebernahme` (Dummy plus Interaktion) | Thema 6 |
 | **H3** Die Tagesrenditen unterscheiden sich vor und nach der Übernahme | gleiche Verteilung | Mann-Whitney-U-Test | Thema 2 |
 
 ### Hinweise zur Umsetzung
 
-- **H1** Achtung, im statsmodels-Output prüft der Standard-t-Test H0 β = 0. Ich brauche aber β = 1. Verwende `model.t_test("r_smi = 1")` oder rechne t = (b − 1) / SE von Hand und erkläre beides im Notebook
+- **H1** Achtung, im statsmodels-Output prüft der Standard-t-Test H0 β₁ = 0. Ich brauche aber H0 β₁ ≤ 1 (einseitig, HA β₁ > 1). Entscheide mit dem einseitigen Konfidenzintervall wie in Thema 1, (b̂₁ − t(0.05, df) · SE, ∞), mit b̂₁ und SE aus dem Output. H0 wird verworfen, wenn die 1 nicht im Intervall liegt. Achtung, das 95 %-KI im Output ist zweiseitig. Keine Funktionen wie `model.t_test()`, die nicht in der Vorlesung vorkamen
+- **Notation wie in Thema 5** β₀, β₁ sind die wahren Parameter der Population, b̂₀, b̂₁ die Schätzwerte. Das Beta aus der Finanzwirtschaft (CAPM) ist β₁. Weil der Begriff nicht aus der Vorlesung stammt, wird er im Notebook kurz erklärt
 - **H2** Der Interaktionsterm `r_smi:nach_uebernahme` ist die Veränderung des Betas. Beta vor der Übernahme = Koeffizient von `r_smi`, Beta danach = `r_smi` plus Interaktion
-- **H3** Ich habe einen Rangtest gewählt, weil Finanzrenditen nicht normalverteilt sind (extreme Tage kommen häufiger vor als bei einer Normalverteilung). Das soll im Notebook mit einem Histogramm oder QQ-Plot belegt werden
+- **H3** Ich habe einen Rangtest gewählt, weil die Krisentage einflussreiche Ausreisser sind und damit eine der Bedingungen für den t-Test aus Thema 2 verletzt ist (numerische Daten, keine einflussreichen Ausreisser, n > 20). Das soll im Notebook mit einem Boxplot oder Histogramm belegt werden
 - **H3 ist der schwächste Teil.** Falls mein Dozent das kritisiert, ist die geplante Alternative ein Vergleich der Volatilität (Streuung der Renditen) vor und nach der Übernahme. Schlage diese Änderung nicht von dir aus vor, ausser ich frage danach
 
 ---
@@ -49,7 +50,7 @@ Relevanz. Die Übernahme war die grösste Bankenfusion seit der Finanzkrise 2008
 
 - **Quelle** Yahoo Finance über das Python-Paket `yfinance`
 - **Ticker** `UBSG.SW` (UBS an der SIX Swiss Exchange) und `^SSMI` (Swiss Market Index)
-- **Zeitraum** 01.01.2020 bis Ende November 2026, Tageswerte
+- **Zeitraum** 01.01.2021 bis Ende November 2026, Tageswerte. Start 2021, damit der Corona-Crash vom März 2020 die Gruppe vor der Übernahme nicht verzerrt
 - **Bereinigung** `auto_adjust=True`, damit Dividenden und Splits keine künstlichen Kurssprünge erzeugen
 - **Tagesrendite** Kurs t / Kurs t−1 − 1 (`pct_change()`)
 - **Dummy** `nach_uebernahme` = 1 ab dem Vollzug am 12.06.2023, sonst 0
@@ -123,7 +124,7 @@ Interpretationen bitte immer **mit Einheit und Kontext** formulieren, z.B. «Ste
 
 ## 8. Bekannte Probleme bei Finanzdaten, die angesprochen werden sollen
 
-- **Keine Normalverteilung der Renditen** (dicke Ränder). Begründet die Wahl des Rangtests bei H3
+- **Extreme Tage bei Renditen** (einflussreiche Ausreisser). Begründet die Wahl des Rangtests bei H3
 - **Ausreisser im März 2023** (Krise der Credit Suisse). Analysen einmal mit und einmal ohne diese Tage, damit man sieht, wie stark sie die Resultate beeinflussen
 - **Volatilität kommt in Wellen** (ruhige und unruhige Phasen). Zeigt sich im Residuenplot als Heteroskedastizität und soll diskutiert werden
 - **Korrelation ist nicht Kausalität.** Eine Veränderung des Betas nach dem Juni 2023 kann auch andere Ursachen haben (Zinsumfeld, allgemeine Marktlage). Das gehört in die Interpretation
@@ -138,7 +139,7 @@ Interpretationen bitte immer **mit Einheit und Kontext** formulieren, z.B. «Ste
 4. Renditen und Dummy berechnen
 5. Explorative Datenanalyse
    - Kursverlauf UBS und SMI indexiert, Ankündigung und Vollzug markiert
-   - Histogramm der Renditen, QQ-Plot
+   - Histogramm und Boxplot der Renditen
    - Streudiagramm Rendite UBS gegen Rendite SMI, farbig nach vor und nach der Übernahme
    - Rollierendes Beta über die Zeit (falls sinnvoll, mit kurzer Erklärung, da nicht im Unterricht)
 6. H1, OLS und t-Test gegen 1
@@ -162,6 +163,8 @@ Interpretationen bitte immer **mit Einheit und Kontext** formulieren, z.B. «Ste
 
 ## 11. So arbeiten wir zusammen
 
+- **Nur Methoden aus der Vorlesung.** Bevor du eine Methode, einen Test oder eine Funktion vorschlägst, prüfe, ob sie in STAT01 oder STAT02 vorkam. Wenn nicht, sag es ausdrücklich und frag, bevor du sie einbaust
+
 - **Erklär, bevor du baust.** Sag in zwei bis drei Sätzen, was du vorhast, und warte bei grösseren Schritten auf mein Okay
 - **Kleine Schritte.** Lieber eine Zelle nach der anderen als zehn Zellen auf einmal
 - **Sag mir direkt, wenn etwas methodisch falsch ist,** auch wenn ich es so verlangt habe. Begründe kurz, warum
@@ -170,71 +173,3 @@ Interpretationen bitte immer **mit Einheit und Kontext** formulieren, z.B. «Ste
 - **Kürzel immer ausschreiben** beim ersten Vorkommen (z.B. OLS = Ordinary Least Squares)
 - **Quellen angeben,** wenn eine Entscheidung auf Literatur oder einer Webseite beruht
 - Commit oder Push nur, wenn ich es ausdrücklich sage
-
----
-
-## 12. Projektstand (zuletzt aktualisiert 03.12.2026)
-
-Dieser Abschnitt wird nach jedem Arbeitsschritt nachgeführt, damit eine neue Sitzung weiss, wo wir stehen.
-
-### Einrichtung (erledigt 03.12.2026)
-
-- Python 3.12.10 installiert (Benutzerinstallation über winget) unter `C:\Users\anouk\AppData\Local\Programs\Python\Python312\python.exe`
-- Pakete installiert: `pandas`, `numpy`, `matplotlib`, `statsmodels`, `scipy`, `yfinance`, `ipykernel`. Der Ordner `Scripts` ist nicht im PATH, darum Pakete immer mit `python -m pip install ...` installieren
-- VS Code-Erweiterung «Jupyter» (ms-toolsai.jupyter) installiert
-- **Virtuelle Umgebung `.venv` im Projektordner** (mit Python 3.12.10 erstellt) mit denselben Paketen. Wird von `.gitignore` ausgeschlossen. **Im Notebook den Kernel `.venv` wählen.** Neue Pakete nur dort installieren: `.\.venv\Scripts\python.exe -m pip install ...`
-- **`requirements.txt`** mit festen Versionen der direkt genutzten Pakete angelegt und in einer frischen Umgebung getestet. Wenn ein Paket dazukommt oder aktualisiert wird, diese Datei nachführen
-- Hinweis: VS Code zeigte nach Änderungen von Claude am Notebook eine veraltete Ansicht, «Revert File» half nicht. Erst ein Neustart von VS Code lud die aktuelle Datei
-
-### Notebook `stat02_projekt.ipynb`, aktueller Inhalt
-
-| Zelle | Inhalt | Stand |
-|---|---|---|
-| Titel (Markdown) | Abschnitt 1: Forschungsfrage, Relevanz, was nicht untersucht wird, Ereignisdaten, Tabelle der Hypothesen mit H0, HA, Methode, α = 5 % | fertig, Anouk formuliert noch in eigenen Worten |
-| Markdown | Abschnitt 2: Datenquelle, `auto_adjust`, Begründung der CSV (Reproduzierbarkeit) | fertig |
-| Code | Lade-Zelle: liest `ubs_smi_tagesdaten.csv`, falls vorhanden, sonst Download über yfinance und Speichern | fertig, getestet |
-| Markdown und Code | «2. Plausibilität prüfen» (Zeitraum, fehlende Werte, describe) | alter Entwurf, wird in Schritt 3 überarbeitet |
-| Markdown und Code | «3. Tagesrenditen berechnen» mit Dummy `nach_uebernahme` | alter Entwurf, wird in Schritt 4 überarbeitet |
-| Markdown und Code | «5. Erster Blick», Kursverlauf indexiert mit Ankündigung und Vollzug | alter Entwurf, wird in Schritt 5 überarbeitet |
-
-Das Notebook ist **noch nicht ausgeführt**. Die CSV existiert im Projektordner erst, wenn Anouk die Lade-Zelle einmal ausführt.
-
-### Getroffene Entscheidungen
-
-- **CSV speichert nur die Kurse** (Spalten `Date`, `ubs`, `smi`), keine Renditen. Renditen und Dummy werden im Notebook jedes Mal neu berechnet
-- **Gespeichert wird nur in der Lade-Zelle.** Der alte Abschnitt «4. Daten speichern» wurde gelöscht, weil er `df` (mit Renditen) in dieselbe Datei schrieb. Beim nächsten Lauf wäre diese Datei als Kurse eingelesen worden und pro Durchlauf wäre ein Tag verloren gegangen
-- Der Text zur Datenbeschaffung aus der alten Titelzelle wurde in die eigene Zelle «2. Daten beschaffen» verschoben
-
-### Erkenntnisse aus dem Test der Lade-Zelle
-
-- 1741 Handelstage vom 03.01.2020 bis 30.11.2026 (der 02.01.2020 fehlt, weil die SIX an Berchtoldstag geschlossen ist)
-- **Beim SMI fehlen 12 Werte, bei der UBS keiner.** Muss in Schritt 3 untersucht werden: welche Tage, warum, wie behandeln
-
-### Offene Fragen, die Anouk entscheidet
-
-1. **Quelle** für «grösste Bankenfusion seit der Finanzkrise 2008» fehlt noch (eigene Quelle oder Claude sucht eine)
-2. **H1 einseitig (β > 1) oder zweiseitig (β ≠ 1)?** `model.t_test("r_smi = 1")` gibt einen zweiseitigen p-Wert. Bei einseitiger HA den p-Wert halbieren, aber nur wenn b₁ > 1. Hypothese und Test müssen zusammenpassen
-3. **H3, Interpretation:** Der Mann-Whitney-U-Test reagiert vor allem auf Unterschiede in der Lage, kaum auf Unterschiede in der Streuung. Beim Interpretieren beachten (die Alternative aus Abschnitt 3 nur vorschlagen, wenn Anouk fragt)
-4. **Phase zwischen Ankündigung und Vollzug** drin lassen oder ausschliessen (siehe Abschnitt 4). Hinweis: Mit dem Dummy ab 12.06.2023 zählt der März-Crash zur Zeit «vor» der Übernahme und kann das Beta vorher verzerren. Beide Varianten zeigen
-
-### Nächste Schritte
-
-| Nr. | Schritt | Was zu tun ist |
-|---|---|---|
-| 3 | Plausibilitätsprüfung | Abschnittsnummer anpassen. Die 12 fehlenden SMI-Werte anzeigen und erklären, Behandlung begründen. Zeitraum, Anzahl Tage, `describe()` mit Interpretation |
-| 4 | Renditen und Dummy | Abschnittsnummer anpassen. Prüfen: Der Entwurf macht `dropna()` vor `pct_change()`. Fehlt ein SMI-Tag, umfasst die Rendite danach zwei Tage. Das kurz begründen oder anders lösen. Dummy `nach_uebernahme` ab 12.06.2023 |
-| 5 | Explorative Datenanalyse | Kursverlauf indexiert (Achsen mit Einheit, Legende), Histogramm und QQ-Plot der Renditen (Begründung für H3), Streudiagramm `r_ubs` gegen `r_smi` farbig nach vor und nach, rollierendes Beta (nur mit Anouks Zustimmung und mit Erklärung, da nicht im Unterricht) |
-| 6 | H1 | OLS `r_ubs ~ r_smi`, t-Test gegen 1 mit `model.t_test` und von Hand, Interpretation mit Einheit |
-| 7 | H2 | OLS `r_ubs ~ r_smi * nach_uebernahme`, Beta vorher und nachher ausrechnen und interpretieren |
-| 8 | H3 | Mann-Whitney-U-Test, Teststatistik U, p-Wert, Interpretation |
-| 9 | Residuenanalyse und Robustheit | Residuenplots, Heteroskedastizität diskutieren, alles einmal mit und einmal ohne März 2023 |
-| 10 | Zusammenfassung | Resultat pro Hypothese, Grenzen der Arbeit, Korrelation ist nicht Kausalität |
-
-### Weitere To-dos und Termine
-
-- **Slide für die Zwischenpräsentation vom 17.12.2026** (Plausibilität der Daten) bis **Mittwoch, 16.12.2026, abends** als PDF abgeben. Dafür braucht es die Schritte 3 bis 5
-- `ubs_smi_tagesdaten.csv` nach dem ersten Ausführen mitcommitten
-- README ausbauen: Frage, Daten, wie man das Notebook ausführt (Python 3.12, `.venv` anlegen, `pip install -r requirements.txt`, Kernel wählen)
-- `requirements.txt` mitcommitten
-- Vor der Abgabe: Notebook komplett neu ausführen (alle Ausgaben sichtbar), tote Zellen entfernen
-- Abgabe von Video und Notebook am **17.01.2027**
