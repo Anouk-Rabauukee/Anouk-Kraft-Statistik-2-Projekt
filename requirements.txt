@@ -7,5 +7,5 @@ numpy==2.5.5
 matplotlib==3.11.2
 statsmodels==0.15.0
 scipy==1.18.1
-yfinance==1.8.0
+yfinance==1.8.0   # nur nötig, wenn ubs_smi_tagesdaten.csv fehlt und die Kurse neu geladen werden
 ipykernel==7.4.0
