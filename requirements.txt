@@ -1,0 +1,11 @@
+# Pakete für stat02_projekt.ipynb (getestet mit Python 3.12.10)
+# Installation in einer virtuellen Umgebung:
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+statsmodels==0.15.0
+scipy==1.18.1
+yfinance==1.8.0   # nur nötig, wenn ubs_smi_tagesdaten.csv fehlt und die Kurse neu geladen werden
+ipykernel==7.4.0
